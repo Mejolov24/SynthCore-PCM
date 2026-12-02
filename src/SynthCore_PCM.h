@@ -3,8 +3,8 @@
 #include <SQType.h>
 #include "ISampleData.h"
 
-#ifndef SynthCore_h
-#define SynthCore_h
+#ifndef SynthCore_PCM_H
+#define SynthCore_PCM_H
 
 #ifndef Q_BIT_TYPE
     #define Q_BIT_TYPE int16_t
@@ -41,7 +41,7 @@
 #define LFO_LUT_SIZE 256
 #define CLAMP(value, low, high) ((value) < (low) ? (low) : ((value) > (high) ? (high) : (value)))
 
-class SynthCore{
+class SynthCore_PCM{
     private:
     static Q_TYPE lfo_lut[LFO_LUT_SIZE];
     struct LFO {

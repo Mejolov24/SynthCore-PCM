@@ -1,6 +1,6 @@
-# SynthCore
+# SynthCore-PCM
 ## Overview
-SynthCore is a freestanding C++ audio engine designed for real-time embedded audio systems with fixed point calculations
+SynthCore is a freestanding C++ PCM synthesis engine designed for real-time embedded audio systems with fixed point calculations
 
 ## Technical aspects
 * Free standing C++

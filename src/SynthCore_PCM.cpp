@@ -1,11 +1,11 @@
-#include "SynthCore.h"
-Q_TYPE SynthCore::lfo_lut[LFO_LUT_SIZE];
+#include "SynthCore_PCM.h"
+Q_TYPE SynthCore_PCM::lfo_lut[LFO_LUT_SIZE];
 
-void SynthCore::set_digital_gain(Q_TYPE value){
+void SynthCore_PCM::set_digital_gain(Q_TYPE value){
   digital_gain = value;
 }
 
-void SynthCore::setup(uint8_t base_note, uint16_t sampling_rate, float cents_ofsset){
+void SynthCore_PCM::setup(uint8_t base_note, uint16_t sampling_rate, float cents_ofsset){
   _baseNote =  base_note;
   _sampling_rate = sampling_rate;
   float tuning_ratio = pow(2.0f, cents_ofsset / 1200.0f);
@@ -27,7 +27,7 @@ void SynthCore::setup(uint8_t base_note, uint16_t sampling_rate, float cents_ofs
 
 }
 
-void SynthCore::setChannelParameters(uint8_t channel, const ChannelParameters parameters){
+void SynthCore_PCM::setChannelParameters(uint8_t channel, const ChannelParameters parameters){
   if (channel >= MAX_CHANNELS) return;
   if(parameters.vibrato_frequency != _channels_paremeters[channel].vibrato_frequency){
     uint32_t previous_phase = _channels_paremeters[channel].lfo.phase;
@@ -42,11 +42,11 @@ void SynthCore::setChannelParameters(uint8_t channel, const ChannelParameters pa
   }
 }
 
-SynthCore::ChannelParameters SynthCore::getChannelParameters(uint8_t channel){
+SynthCore_PCM::ChannelParameters SynthCore_PCM::getChannelParameters(uint8_t channel){
 return _channels_paremeters[channel];
 }
 
-uint8_t SynthCore::_allocateVID(){
+uint8_t SynthCore_PCM::_allocateVID(){
 
   if (_active_voice_count == MAX_VOICES){
     uint8_t oldestVID = _SortedVID[0];
@@ -65,7 +65,7 @@ uint8_t SynthCore::_allocateVID(){
   return 0;
 }
 
-uint8_t SynthCore::createVoice(const SampleData* sample_data, uint8_t note, Q_TYPE volume, uint8_t channel, bool ignore_note){
+uint8_t SynthCore_PCM::createVoice(const SampleData* sample_data, uint8_t note, Q_TYPE volume, uint8_t channel, bool ignore_note){
   uint8_t vid = _allocateVID();
   Voice& current_voice = _Voices[vid];
 
@@ -91,7 +91,7 @@ uint8_t SynthCore::createVoice(const SampleData* sample_data, uint8_t note, Q_TY
   return vid;
 }
 
-uint8_t SynthCore::getVIDByChannel(uint8_t note, uint8_t channel){
+uint8_t SynthCore_PCM::getVIDByChannel(uint8_t note, uint8_t channel){
     Voice* voice = nullptr;
     for (int i = _active_voice_count - 1; i >= 0 ; i--){
       uint8_t vid = _SortedVID[i];
@@ -103,7 +103,7 @@ uint8_t SynthCore::getVIDByChannel(uint8_t note, uint8_t channel){
     return 255;
 }
 
-uint8_t SynthCore::isChannelActive(uint8_t channel){
+uint8_t SynthCore_PCM::isChannelActive(uint8_t channel){
     Voice* voice = nullptr;
       // find voice
     for (int i = _active_voice_count - 1; i >= 0 ; i--){
@@ -116,17 +116,17 @@ uint8_t SynthCore::isChannelActive(uint8_t channel){
     return 255;
 }
 
-void SynthCore::releaseVoice(uint8_t VID){
+void SynthCore_PCM::releaseVoice(uint8_t VID){
   Voice& voice = _Voices[VID];
   voice.held = false;
 }
 
-SynthCore::Voice SynthCore::getVoiceInfo(uint8_t VID){
+SynthCore_PCM::Voice SynthCore_PCM::getVoiceInfo(uint8_t VID){
   return _Voices[VID];
 }
 
 
-void SynthCore::slideVoice(uint8_t VID, uint8_t target_note, uint16_t duration_ms){
+void SynthCore_PCM::slideVoice(uint8_t VID, uint8_t target_note, uint16_t duration_ms){
   Voice* voice = &_Voices[VID];
 
   uint32_t sample_duration = (uint32_t)duration_ms * _sampling_rate / 1000;
@@ -144,7 +144,7 @@ void SynthCore::slideVoice(uint8_t VID, uint8_t target_note, uint16_t duration_m
 }
 
 
-void SynthCore::_removeIDFromSortedVID(uint8_t VID) {
+void SynthCore_PCM::_removeIDFromSortedVID(uint8_t VID) {
     int targetIndex = -1;
 
     for (int i = 0; i < _active_voice_count; i++) {
@@ -165,7 +165,7 @@ void SynthCore::_removeIDFromSortedVID(uint8_t VID) {
     }
 }
 
-void SynthCore::KillAllVoices(){
+void SynthCore_PCM::KillAllVoices(){
   for (int i = 0; i < MAX_VOICES ; i++){
       Voice& current_voice = _Voices[i];
       _SortedVID[i] = 255;
@@ -175,7 +175,7 @@ void SynthCore::KillAllVoices(){
   }
 }
 
-int16_t SynthCore::_processVoice(uint8_t VID){
+int16_t SynthCore_PCM::_processVoice(uint8_t VID){
   Voice& voice = _Voices[VID];
   if (!voice.active) return 0;
   if (!voice.sample_data) return 0;
@@ -248,7 +248,7 @@ int32_t output = (static_cast<int64_t>(interpolated_sample) * digital_gain.raw) 
   return static_cast<int16_t>(CLAMP(output, INT16_MIN, INT16_MAX));
 }
 
-void SynthCore::stepAudio(){
+void SynthCore_PCM::stepAudio(){
   int16_t mix = 0;
   int32_t sum = 0;
   uint8_t active_channels_count = 0;
@@ -277,12 +277,12 @@ mix = (int16_t)CLAMP(sum, INT16_MIN, INT16_MAX);
 master_mix = mix;
 }
 
-int16_t* SynthCore::getAudioBuffer(){
+int16_t* SynthCore_PCM::getAudioBuffer(){
   if (!_buffer_index) return _BufferB; 
   else return _BufferA;
 }
 
-void SynthCore::updateAudioBuffer(){
+void SynthCore_PCM::updateAudioBuffer(){
   int16_t* _current_buffer;
   if (!_buffer_index){_current_buffer = _BufferA;}
   else {_current_buffer = _BufferB;}

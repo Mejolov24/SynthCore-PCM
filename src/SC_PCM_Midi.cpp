@@ -1,6 +1,6 @@
 #include <SC_PCM_Midi.h>
 
-void SC_PCM_Midi::setup(SynthCore *synthcore){
+void SC_PCM_Midi::setup(SynthCore_PCM *synthcore){
     _synthcore = synthcore;
 	for(uint8_t channel = 0; channel < MAX_CHANNELS; channel++){
 		for(uint8_t note = 0; note < 128; note++){

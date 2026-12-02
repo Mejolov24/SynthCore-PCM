@@ -82,7 +82,7 @@ void SC_PCM_Midi::ProcessMidi(MidiMessage msg) {
     parameters = channel_parameters[channel];
     uint8_t vid = _synthcore->getVIDByChannel(msg.data1,msg.channel);
     uint8_t latest_vid = _synthcore->isChannelActive(channel);
-    SynthCore_Midi::Voice latest_voice = _synthcore->getVoiceInfo(latest_vid);
+    SynthCore_PCM::Voice latest_voice = _synthcore->getVoiceInfo(latest_vid);
 
     switch (message) {
         
@@ -121,7 +121,7 @@ void SC_PCM_Midi::ProcessMidi(MidiMessage msg) {
                 case CommandType::PITCH_SLIDE:
                     parameters.pending_note_off = false;
                     parameters.current_pitch_slide_cuttof_ms = current_millis + parameters.pitch_slide_cuttof_ms;
-                    _synthcore->slideVoice(latest_vid, channel, msg.data1, parameters.pitch_slide_ms);
+                    _synthcore->slideVoice(latest_vid, msg.data1, parameters.pitch_slide_ms);
                     break;
                 
                 case CommandType::RETRIGGER_SLIDE:

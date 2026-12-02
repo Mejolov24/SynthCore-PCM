@@ -27,7 +27,7 @@ class SC_PCM_Midi{
             uint16_t pitch_slide_ms = 50;
             uint16_t pitch_slide_cuttof_ms = 50;
 
-            SynthCore_Midi::ChannelParameters parameters;
+            SynthCore_PCM::ChannelParameters parameters;
             ChannelOverride override_parameters;
             private:
             friend class SynthCoreMidi;

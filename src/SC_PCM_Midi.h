@@ -2,10 +2,11 @@
     #define SC_MIDI_H
 #include <stdint.h>
 #include <MidiType.h>
+#include <SynthCore_PCM.h>
+
 #ifndef BUFFER_SIZE
     #define BUFFER_SIZE 256
 #endif
-
 
 class SC_PCM_Midi{
     public:
@@ -30,7 +31,7 @@ class SC_PCM_Midi{
             SynthCore_PCM::ChannelParameters parameters;
             ChannelOverride override_parameters;
             private:
-            friend class SynthCoreMidi;
+            friend class SC_PCM_Midi;
             uint8_t start_pitch = 0;
             uint8_t end_pitch = 0;
             uint32_t current_pitch_slide_cuttof_ms = 100;
@@ -47,7 +48,7 @@ class SC_PCM_Midi{
             RETRIGGER_SLIDE
         };
 
-        SynthCore_Midi* _synthcore = nullptr;
+        SynthCore_PCM* _synthcore = nullptr;
         #define BUFFER_SIZE 256
         int16_t _BufferA[BUFFER_SIZE];
         int16_t _BufferB[BUFFER_SIZE];
@@ -64,7 +65,7 @@ class SC_PCM_Midi{
         uint8_t slide_vid[MAX_CHANNELS];
         uint32_t current_millis = 0;
     public:
-        void setup(SynthCore_Midi *synthcore);
+        void setup(SynthCore_PCM *synthcore);
         void process_time(uint32_t current_millis);
         void ProcessMidi(MidiMessage msg);
         void SetChannelParameters(bool is_override, uint8_t channel, MidiChannelParameters parameters);

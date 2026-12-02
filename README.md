@@ -24,9 +24,12 @@ SynthCore is a freestanding C++ PCM synthesis engine designed for real-time embe
  - Pitch slide (*like pitch bend, but for a single voice, also automatic*)
  - Vibrato
 
-## Planned Features
- - ADSR envelope
- - Compile time desactivation of features
+## TODO
+[ ] ADSR envelope
+[ ] Compile time desactivation of features
+[ ] Change to use Synthcore class inheritance
+ - The reason the name changed, is because "SynthCore" will actually be a core, and i will make inherited Synthesizers from it.
+
 ## Definitions
 
 ### SampleData

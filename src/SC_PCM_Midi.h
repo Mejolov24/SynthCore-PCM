@@ -1,14 +1,13 @@
 #ifndef SC_MIDI_H
     #define SC_MIDI_H
 #include <stdint.h>
-#include <SynthCore_Midi.h>
 #include <MidiType.h>
 #ifndef BUFFER_SIZE
     #define BUFFER_SIZE 256
 #endif
 
 
-class SynthCoreMidi{
+class SC_PCM_Midi{
     public:
         struct ChannelOverride{
             bool instrument_override = false;

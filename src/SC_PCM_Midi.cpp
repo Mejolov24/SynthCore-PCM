@@ -1,6 +1,6 @@
-#include <SynthCore_Midi.h>
+#include <SC_PCM_Midi.h>
 
-void SynthCoreMidi::setup(SynthCore *synthcore){
+void SC_PCM_Midi::setup(SynthCore *synthcore){
     _synthcore = synthcore;
 	for(uint8_t channel = 0; channel < MAX_CHANNELS; channel++){
 		for(uint8_t note = 0; note < 128; note++){
@@ -9,12 +9,12 @@ void SynthCoreMidi::setup(SynthCore *synthcore){
 	}
 }
 
-int16_t* SynthCoreMidi::getAudioBuffer(){
+int16_t* SC_PCM_Midi::getAudioBuffer(){
   if (!_buffer_index) return _BufferB; 
   else return _BufferA;
 }
 
-void SynthCoreMidi::updateAudioBuffer(){
+void SC_PCM_Midi::updateAudioBuffer(){
   int16_t* _current_buffer;
   if (!_buffer_index){_current_buffer = _BufferA;}
   else {_current_buffer = _BufferB;}
@@ -28,7 +28,7 @@ void SynthCoreMidi::updateAudioBuffer(){
 }
 
 
-uint8_t SynthCoreMidi::getSIDorFallback(uint8_t SID,bool is_percussion){
+uint8_t SC_PCM_Midi::getSIDorFallback(uint8_t SID,bool is_percussion){
     const SampleData* current_array = instruments;
     if (is_percussion) current_array = percussion;
     if (SID > 127) SID = 0;
@@ -47,7 +47,7 @@ uint8_t SynthCoreMidi::getSIDorFallback(uint8_t SID,bool is_percussion){
     return 0;
 }
 
-uint8_t SynthCoreMidi::getUnactiveChannel(uint8_t channel){
+uint8_t SC_PCM_Midi::getUnactiveChannel(uint8_t channel){
     uint8_t _channel = channel;
     uint8_t start_channel = channel;
     while(_synthcore->isChannelActive(channel) and channel_parameters[channel].split_to_channels){
@@ -57,7 +57,7 @@ uint8_t SynthCoreMidi::getUnactiveChannel(uint8_t channel){
     return channel;
 }
 
-void SynthCoreMidi::process_time(uint32_t millis){
+void SC_PCM_Midi::process_time(uint32_t millis){
     current_millis = millis;
     for(uint8_t channel = 0; channel < 16; channel++){
         bool cutoff_exceeded = (current_millis >= channel_parameters[channel].current_pitch_slide_cuttof_ms);
@@ -70,7 +70,7 @@ void SynthCoreMidi::process_time(uint32_t millis){
     }
 }
 
-void SynthCoreMidi::ProcessMidi(MidiMessage msg) {
+void SC_PCM_Midi::ProcessMidi(MidiMessage msg) {
     MidiChannelParameters parameters = channel_parameters[msg.channel];
     Q_TYPE Q_volume = Q_TYPE(static_cast<float>(msg.data2) / 127.0f);
     bool is_percussion (msg.channel == 9);
@@ -202,17 +202,17 @@ void SynthCoreMidi::ProcessMidi(MidiMessage msg) {
 
 
 
-void SynthCoreMidi::SetChannelParameters(bool is_override, uint8_t channel, MidiChannelParameters parameters){
+void SC_PCM_Midi::SetChannelParameters(bool is_override, uint8_t channel, MidiChannelParameters parameters){
     parameters.SampleID = getSIDorFallback(parameters.SampleID,(channel == 9));
     channel_parameters[channel] = parameters;
     _synthcore->setChannelParameters(channel, parameters.parameters);
 }
 
-SynthCoreMidi::MidiChannelParameters SynthCoreMidi::GetChannelParameters(uint8_t channel){
+SC_PCM_Midi::MidiChannelParameters SC_PCM_Midi::GetChannelParameters(uint8_t channel){
     return channel_parameters[channel];
 }
 
-void SynthCoreMidi::setSamplePointers(const SampleData* inst, const SampleData* perc) {
+void SC_PCM_Midi::setSamplePointers(const SampleData* inst, const SampleData* perc) {
     instruments = inst;
     percussion = perc;
 }
